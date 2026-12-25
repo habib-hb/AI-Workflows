@@ -3,7 +3,7 @@
 Canonical repository for version-controlled AI workflow definitions, review feedback, and sync tooling.
 
 - **Repository:** `habib-hb/AI-Workflows` (`main`)
-- **Previewer:** [previewer/index.html](previewer/index.html) — self-contained VS Code-style viewer backed by the live GitHub API (no external CDN dependencies)
+- **Previewer:** [previewer/index.html](previewer/index.html) — self-contained VS Code-style viewer backed by an embedded repository snapshot ([previewer/snapshot.json](previewer/snapshot.json)), with no live GitHub API/fetch or external CDN dependencies
 
 ---
 
@@ -27,14 +27,16 @@ Key guarantees:
 ai-workflows-repo/
 ├── README.md                 # Repository guide and operating laws
 ├── previewer/
-│   └── index.html            # Single-file VS Code-style GitHub previewer
+│   ├── index.html            # Single-file VS Code-style previewer (embedded snapshot)
+│   └── snapshot.json         # Generated repository snapshot JSON injected into index.html
 ├── workflows/                # Canonical workflow directories
 │   └── <workflow-name>/
 │       ├── steps/            # Production: split, self-contained step files
 │       ├── combined/         # Review artifact: combined file with SEGMENT markers
 │       └── variants/         # Optional separate, manually controlled variants
 ├── feedback/                 # Structured review feedback (.md) with exact clauses
-└── tools/                    # Combine, split, and hash-verified panel-sync scripts
+└── tools/                    # Combine, split, hash-verified panel-sync, and previewer-sync scripts
+    └── sync_previewer.py     # Generates previewer/snapshot.json and injects it into index.html
 ```
 
 > Exact workflow, feedback, and script filenames live under `workflows/`, `feedback/`, and `tools/`.
@@ -115,9 +117,17 @@ All edits to a canonical workflow **must** follow this sequence. Do not hand-edi
 
 ## Previewer
 
-Open [previewer/index.html](previewer/index.html) directly in a modern browser to browse `habib-hb/AI-Workflows` (`main`) without cloning:
+Open [previewer/index.html](previewer/index.html) directly in a modern browser (or view the hosted `ai-workflows-previewer` Space) to browse `habib-hb/AI-Workflows` (`main`) offline without cloning:
 
-- **Left pane:** collapsible file tree from the GitHub Git Trees API (`git/trees/main?recursive=1`) with quick filtering.
-- **Center pane:** monospace file viewer with line numbers, simple Markdown heading highlighting, and unified diff patch viewer with line numbers.
-- **Right pane:** latest 10 commits (`commits?sha=main&per_page=10`); select a commit to inspect changed files (`status`, `+additions`, `-deletions`) and click any changed file to view its patch in the center pane.
-- **Offline/dependency-free:** single HTML file with inline CSS and JavaScript only (no external CDNs).
+- **Left pane:** collapsible file tree built from the embedded snapshot with quick filtering.
+- **Center pane:** file viewer with **Markdown** preview and **Source** view (monospace with line numbers and Markdown heading highlighting), plus a commit diff summary view when a commit is selected.
+- **Right pane:** latest 10 commits from the embedded snapshot; select a commit to inspect changed files (`status`, `+additions`, `-deletions`) and click any changed file to open it in the center pane.
+- **Embedded snapshot — NO live GitHub API/fetch:** single HTML file with inline CSS, JavaScript, and embedded snapshot JSON only (no external CDNs and no `fetch()`/`api.github.com` requests, because the Space sandbox blocks outbound network fetches).
+
+### Previewer Sync Law (Standing Rule)
+
+**Every** workflow commit **must**:
+
+1. Run `python3 tools/sync_previewer.py` (with `--commit-json FILE` when the commit metadata is known) to regenerate [previewer/snapshot.json](previewer/snapshot.json) and inject it into [previewer/index.html](previewer/index.html).
+2. Rebuild the `ai-workflows-previewer` Space from [previewer/index.html](previewer/index.html).
+3. Commit `previewer/snapshot.json`, `previewer/index.html`, and any script changes together with the workflow change — and verify [previewer/index.html](previewer/index.html) contains no `fetch(` or `api.github.com` calls.
