@@ -1,0 +1,10 @@
+# Frame House LIVE ACTION — Step 4: Prompt Pack
+## Input Packet
+Manifest + Step1 beat sheet + registered character/location/props/non-generator-ref files + SHARED codes. Deterministic script/code only.
+## Pack
+index.html beside <project_slug>-prompt-pack.zip. Paths/locks/coverage from manifest, beat prose Step1. Zip manifest.json, style-lock.txt, camera_rig_lock.txt, beat-sheet.txt resolved from beats[], character/, location/, props/, non-generator-ref/.
+Resolution: loc->location_crops+furniture; char base->characters base (`var1`); char state->base (`var1`)+outfit+action; hero prop->hero_props; non-hero->"<id> (non-hero, text-only)".
+## Mechanical Gate
+1 zero `archive/` in zip. 2 every hero prop 4 crops, coverage true. 3 every `assets`/`beats`/`approval_lock.approved_characters`/`beat-sheet` path exists in zip, exempt `style_file`, `approval_lock.approved_locations_source`, non-hero tags. 4 `style-lock` byte+hash match and `camera_rig_lock.txt` byte match: if input `manifest.style_lock_sha256` is `"PENDING_TOOL_HASH"`, Step 4 deterministic script MUST compute `sha256(UTF-8 bytes of manifest.style_lock)`, write it to `manifest.json` and verify byte-equality with `style-lock.txt`; stop if a pre-existing non-placeholder hash mismatches or if `"PENDING_TOOL_HASH"` remains in the output zip. 5 track `LIVE ACTION`. 6 x1 enforcement: `manifest.approval_lock.variant_count == 1`, `manifest.approval_lock.gate2_status == "APPROVED"`, and zero filenames matching `-var[A-D]` or `-world[A-D]` exist in manifest or zip. 7 identity-master retention: for every beat in `manifest.beats[]`, every character appearing in `beats[].characters[]` (via an outfit path) or `beats[].action_sheets[]` MUST also have its corresponding 3-panel base sheet `character/char-<slug>-var1.png` listed first in `beats[].characters[]` and present in the zip; stop if any outfit or action beat lacks its `var1` master.
+## Gate 4
+Render index.html contact sheets beside resolved beats, Download CTA links zip. WAIT FOR HABIB GATE 4 APPROVAL before Step5.
